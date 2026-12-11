@@ -1394,25 +1394,20 @@
         return appState.modes[appState.activeMode];
       }
 
-        var LOCAL_STORAGE_KEY = "qg-procurador-state-v1";
+      function persistState() {
+        var indicator = document.getElementById(`save-indicator`);
+        if (indicator) indicator.textContent = `Salvando…`;
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          window.notebookAppApi.setAppState(appState).then(function () {
+            if (indicator) indicator.textContent = `Salvo automaticamente`;
+          }).catch(function () {
+            if (indicator) indicator.textContent = `Salvo em memória`;
+          });
+        } else {
+          if (indicator) indicator.textContent = `Salvo na sessão`;
+        }
+      }
 
-  function persistState() {
-    var indicator = document.getElementById("save-indicator");
-    if (indicator) indicator.textContent = "Salvando…";
-    try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      if (indicator) indicator.textContent = "Salvo no navegador";
-    } catch (err) {
-      if (indicator) indicator.textContent = "Erro ao salvar";
-    }
-    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === "function") {
-      window.notebookAppApi.setAppState(appState).then(function () {
-        if (indicator) indicator.textContent = "Salvo automaticamente";
-      }).catch(function () {
-        if (indicator) indicator.textContent = "Salvo em memória";
-      });
-    }
-  }
       function escapeHtml(str) {
         return String(str == null ? `` : str)
           .replace(/&/g, `&amp;`)
@@ -2358,22 +2353,19 @@
       };
 
       /* Initialization */
-          try {
-      var saved = null;
-      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === "function") {
-        saved = await window.notebookAppApi.getAppState();
-      } else {
-        var raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (raw) saved = JSON.parse(raw);
-      }
-      if (saved && typeof saved === "object" && saved.modes) {
-        var base = createDefaultState();
-        appState = Object.assign(base, saved);
-        appState.modes = Object.assign(base.modes, saved.modes || {});
-      }
-    } catch (err) {
-      // Fall back cleanly to default state
-    }
+      async function initApp() {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+            var saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === `object` && saved.modes) {
+              var base = createDefaultState();
+              appState = Object.assign(base, saved);
+              appState.modes = Object.assign(base.modes, saved.modes || {});
+            }
+          }
+        } catch (err) {
+          // Fall back cleanly to default state
+        }
 
         renderAll();
         setupDragAndDrop();
