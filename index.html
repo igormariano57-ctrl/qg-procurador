@@ -1002,8 +1002,29 @@
     }
   </style>
 <link rel="manifest" href="manifest.json" />
-<link rel="apple-touch-icon" href="icon-192.png" />
-<meta name="theme-color" content="#2e6f40" />
+<link rel="apple-touch-icon" href="icon-192-v2.png" />
+<meta name="theme-color" content="#2e6f40" />  
+  <script>
+    if (!window.notebookAppApi) {
+      var QG_STORAGE_KEY = "qg-procurador-state-v1";
+      window.notebookAppApi = {
+        getAppState: async function () {
+          try {
+            var raw = localStorage.getItem(QG_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+          } catch (e) {
+            return null;
+          }
+        },
+        setAppState: async function (state) {
+          try {
+            localStorage.setItem(QG_STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+        },
+        notifyAppReady: function () {}
+      };
+    }
+  </script>
 </head>
 <body>
   <div class="page-grid">
